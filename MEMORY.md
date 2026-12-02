@@ -45,6 +45,10 @@ Keep this short. Facts only, with the thing that proves them.
   193029 static, 194501 motion) and fit on the 18 train sessions only. Taking the
   first manifest row silently trains on a holdout session and makes the printed
   numbers disagree with the cards.
+- The demo page's `fit(canvas)` must cache the logical height (120/26) outside the
+  `height` attribute. Writing `canvas.height = h * dpr` changes that attribute, so
+  reading it back on the next redraw doubles the chart every step and it eventually
+  paints a blank white box. Keep the base height in a `WeakMap`.
 
 ## Decisions
 - LOSO instead of random splits — `docs/ai-decision-log.md` D-001.

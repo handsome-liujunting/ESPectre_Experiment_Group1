@@ -41,11 +41,23 @@ quoted alone.
 
 ## Run it
 
-Double-click `index.html`. Arrow keys walk the six-step script, space replays the
-current capture, the sidebar jumps to any capture.
+Double-click `index.html`. A short "how to use" card sits at the top of the
+stage; **Hide** closes it and `?` brings it back. There is no start screen and
+nothing to click before the page is usable.
 
-The replay animation is a fixed 2.6 s regardless of the capture's real duration.
-It is a replay, not a real-time view.
+- The bottom bar has **← Prev / Next →**, six numbered dots, **⟳ Replay** and the
+  step counter. The tour text stays at the top of the scroll area.
+- `←` / `→` walk the six steps, `Space` replays, `?` shows or hides the help card,
+  `Home` / `End` jump to the first or last step.
+- Clicking a capture in the left list opens a **free view** with a one-line
+  description; **← Back to step N** returns to the script.
+- The four feature sets, the stress table and the provenance table are behind
+  **Show all evidence** in the header, so the first screen is the story plus the
+  three charts.
+
+Each step replays automatically when you move to it. The animation is a fixed
+2.6 s regardless of the capture's real duration. It is a replay, not a real-time
+view.
 
 ## Rebuild the data file
 

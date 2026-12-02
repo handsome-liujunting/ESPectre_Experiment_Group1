@@ -1,7 +1,10 @@
 # Demo walkthrough — what to say
 
-Six steps, about five minutes. Press `→` for the next step, `Space` to replay the
-current capture. The capture loads itself when you change step.
+Six steps, about three minutes. The page opens with a short **how to use** card at
+the top; **Hide** puts it away and `?` brings it back. Each step replays
+automatically; `Space` runs the current capture again, `←` goes back. The bottom
+bar shows the step number and the six dots. If you open a capture from the sidebar
+you leave the script; **← Back to step N** returns to it.
 
 Two rules for the whole demo:
 
@@ -30,7 +33,7 @@ Point at the subcarrier axis. Say 64 subcarriers, 2.4 GHz, right now.
 > "Ninety seconds, empty dorm room, nothing moving. Flat band. The detector decides
 > UNOCCUPIED for all 81 windows where it commits to an answer, and gives up on 9."
 
-Press Space. The playhead sweeps left to right.
+The playhead sweeps left to right automatically. Press Space to run it again.
 
 > "This is the baseline. If we cannot do this, nothing else matters, because a
 > system that says someone is home when they are not is worse than no system."
@@ -42,7 +45,7 @@ Press Space. The playhead sweeps left to right.
 > "Same room. A person seated, reading a phone, not moving. Every motion detector
 > on the market fails right here — there is no motion to detect."
 
-Press Space, let them watch.
+Let the replay run; press Space to run it again.
 
 > "Look at the texture, not the brightness. The striping shifts and separates over
 > three seconds. That is a body changing the multipath. We detect 85 of 90 windows."
@@ -86,7 +89,8 @@ This step exists to explain why the first result was misleading, not to impress.
 > door closed, walking. Their signal leaks through. The frozen model rejects it —
 > 81 windows, none falsely occupied."
 
-Then go to the table below, and read it out:
+Then click **Show all evidence** in the header (the tables are folded away for the
+tour), go to the stress table, and read it out:
 
 > "That is the one condition we recorded. Three others — curtain, corridor, external
 > Wi-Fi — have zero sessions. The fan condition we dropped, because our lab has no
@@ -98,7 +102,8 @@ Then go to the table below, and read it out:
 
 ## Numbers panel — for questions
 
-If someone asks where a number comes from, scroll to **Where the numbers come from**.
+If someone asks where a number comes from, click **Show all evidence** and scroll to
+**Where the numbers come from**.
 It has the commit, the dataset hash, the seed, the library versions, and the fact
 that the classifier is logistic regression over 16 features, not a neural network.
 

@@ -11,6 +11,11 @@ data = (OUT / "demo-data.js").read_text(encoding="utf-8")
 
 problems = []
 
+# 0. canvas sizing must cache the logical height; reading the mutated height
+#    attribute back makes every redraw double the chart.
+if "const BASE_H = new WeakMap();" not in html:
+    problems.append("fit() lost its base-height cache (charts will grow on redraw)")
+
 # 1. the data file must define the global the page reads
 if not data.startswith("window.DEMO = "):
     problems.append("demo-data.js does not define window.DEMO")

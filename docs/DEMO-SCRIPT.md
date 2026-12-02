@@ -15,7 +15,10 @@ folder; the HTML alone will not load.
 ## Before you start (5 minutes before)
 
 - [ ] Open `index.html` once, press F11 for full screen, and walk through all six
-      steps with the arrow keys. Do not discover the layout in front of people.
+      steps with the arrow keys. The page opens with a **how to use** card at the
+      top of the stage; click **Hide** and it stays out of the way (`?` brings it
+      back). The bottom bar has Prev/Next, six dots and Replay. Do not discover the
+      layout in front of people.
 - [ ] Have `results/v2-loso-reproduced.csv` open in a second window, and the command
       `python tools/v2_compare.py --data data/dorm-v2` already run once this session.
 - [ ] **Fallback ready:** a 3-minute screen recording of the same walkthrough. If the
@@ -42,7 +45,8 @@ page computes nothing; it only draws numbers produced by `demo/build_demo_data.p
 
 ## 0:50–2:30 — Six steps, arrow keys
 
-State the point **before** pressing the arrow, so the audience can judge it.
+State the point **before** pressing the arrow, so the audience can judge it. Each
+step replays by itself; Space runs it again.
 
 1. **The mechanism** (`idle-02`). "A Wi-Fi link. When nobody moves the channel is
    still; a body absorbs and scatters it. That is the whole sensor."
@@ -61,7 +65,9 @@ State the point **before** pressing the arrow, so the audience can judge it.
    windows — and after hysteresis, 0 of 60. Quote all three or none."
 6. **Through the balcony door** (`balcony-01`). "A person walking outside, door
    closed. The frozen model calls all 81 decided windows UNOCCUPIED. This is the only
-   interference condition we recorded — a null result, not a pass."
+   interference condition we recorded — a null result, not a pass." The stress table
+   opens automatically at this step; point at the through-door row (2 sessions,
+   0 / 162 decided) and at the three rows that say "not recorded".
 
 ## 2:30–3:00 — The number, and what is missing
 

@@ -64,6 +64,7 @@ reference them as if they exist.
 | `results/v2/CSI-feature-comparison.csv` | Only one of its four rows can be regenerated; the rest came from a script that was never committed | Reproduce the headline with `tools/v2_compare.py`; treat the other rows as exploration |
 | `results/v2/CSI-8-session-results.csv` | Pilot model on the eight `dorm-v2` captures; its balcony-01 row says 37 occupied, the v2 replay says 0 | Cite `results/v2/CSI-v2-balcony-0{1,2}.csv`; this file is superseded (D-011) |
 | `demo/build_demo_data.py` picking the first manifest row | Trains on an official holdout session and makes the page's pilot counts disagree with its cards | Select the three pilot captures by `source_role == "holdout"` and fit on `train` only |
+| `demo/index.html` `fit(canvas)` reading `canvas.getAttribute("height")` after setting `canvas.height` | The chart doubles its height on every redraw and ends as a blank white canvas | Cache the logical height in a `WeakMap`; never read the mutated attribute back |
 
 ## Done means
 

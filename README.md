@@ -93,3 +93,10 @@ unmeasured, and the one that is measured produced a null result.
 `code/train_ml_model.py` in the original experiment repo is copied from the upstream
 ESPectre project (GPL-3.0) and cannot run standalone here. It is kept for reference
 only. Our own pipeline lives in `tools/` and does not import it.
+
+## Chinese offline demonstration
+
+Open [the Chinese replay](demo-zh/index.html) or read [the Chinese walkthrough](demo-zh/使用与讲解.html).
+Download and extract the repository to run the HTML page locally.
+The Chinese page adds pause/resume, a seekable timeline, selectable playback speed, and a per-second label comparison.
+It reuses the original demo data and keeps the English demo in demo/.

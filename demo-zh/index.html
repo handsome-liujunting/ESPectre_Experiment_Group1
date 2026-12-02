@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESPectre · 室内存在检测实验回放</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div><h1>ESPectre <span>室内存在检测</span></h1><p>真实宿舍录制 · 离线回放 · 单房间实验原型</p></div><nav><a href="使用与讲解.html" target="_blank">先读中文讲解</a><button id="evidenceBtn" aria-expanded="false">实验结果与来源</button></nav></header>
+<div class="workspace"><aside aria-label="实验场次"><h2>选择录制场次</h2><p>点击场次可自由查看。导览会同时展示成功和失败的例子。</p><div id="sessions"></div></aside>
+<main><section class="intro"><div id="stepTag" class="eyebrow"></div><h2 id="stepTitle"></h2><p id="stepText"></p><button id="backTour" hidden>返回导览</button></section>
+<section class="context"><div><span class="label">人工记录的真实场景</span><strong id="truth"></strong><span id="recordMeta"></span></div><div class="decision"><span class="label">当前秒的模型输出</span><strong id="state" aria-live="off"></strong><span id="currentInfo"></span></div></section>
+<section class="figure"><div class="figureHead"><h3>CSI 幅度热力图</h3><span id="captureId"></span><span class="heatLegend">低 <i></i> 高</span></div><canvas id="heat" aria-label="64 个子载波的 CSI 幅度，横轴为时间"></canvas><p>纵轴为 64 个子载波，横轴为录制时间。颜色按每段录制单独缩放，亮度表示幅度相对高低，不能跨场次直接比较，也不能直接当作人的动作强度。</p></section>
+<section class="figure"><div class="figureHead"><h3>模型输出的有人概率</h3><div class="legend"><span class="raw">每秒分数</span><span class="ema">平滑分数</span><span class="threshold">切换阈值</span></div></div><canvas id="prob" aria-label="模型每秒分数和平滑分数，取值为 0 到 1"></canvas><p>平滑分数连续 2 秒达到 0.60 才切换为「有人」，连续 10 秒不高于 0.40 才切换为「无人」。概率分数是模型输出，正确率需要和真实标签逐秒比较。</p></section>
+<section class="figure stateFigure"><div class="figureHead"><h3>逐秒检测状态</h3><div class="legend"><span class="occ">有人</span><span class="empty">无人</span><span class="unknown">未知</span></div></div><canvas id="ribbon" aria-label="每秒的有人、无人或未知状态"></canvas><p>每格对应 1 秒。初始阶段可能因连续窗口条件尚未满足而保持「未知」，不应直接理解为设备离线。</p></section>
+<details id="evidence"><summary>整体结果、逐组统计与数据来源</summary>
+<p>下面统计使用整段录制。空房、静坐按场次留一评测；该场次未参与对应模型拟合。6 组数据也用于选择特征，因此仍需新的独立场次验证。</p>
+<div class="headline"><div><strong id="fp"></strong><span>空房误报率 · 越低越好</span><small>83 / 270 个空房窗口判为有人</small></div><div><strong id="recall"></strong><span>静坐检出率 · 越高越好</span><small>174 / 270 个静坐窗口判为有人</small></div></div>
+<div class="tableWrap"><table><caption>逐场次结果 · 一秒一个窗口</caption><thead><tr><th>场次</th><th>真实场景</th><th>窗口数</th><th>有人</th><th>无人</th><th>未知</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+<p>静坐的「未知」计为未检出。空房误报以全部空房窗口为分母，需同时查看未知比例。</p>
+<h3>阳台门外走动与干扰覆盖</h3><p>两组阳台录制未参与模型拟合。180 个窗口中，0 个判为有人、162 个判为无人、18 个未知。已判定窗口的误报为 0/162；覆盖率为 90%。这两段的结果不能外推为所有干扰均有效。</p>
+<p>风扇因现场没有设备而未测。窗帘、走廊及外部 Wi-Fi 干扰尚无录制。阳台走动的实验边界为关闭的阳台门。</p>
+<h3>历史试验口径</h3><p>历史 18 个训练场次的留一评测静坐检出率为 98.3%。单独留出的那段静坐，三分类器正确分到静坐的窗口为 2/60（3.3%），最终「有人」状态为 0/60。两项对应不同输出，不能混为一个正确率。</p>
+<p>当前页面读取预先生成的热力图、概率和状态，不在浏览器中重新训练或推理。热力图最多保留 2,000 个时间列用于显示，原始包数见场次信息。切换场次时浏览器只更换回放数据。</p>
+<h3>证据与复现</h3><p id="provenance"></p><ul><li><a target="_blank" href="https://github.com/handsome-liujunting/ESPectre_Experiment_Group1/tree/ac99a76a4100ea9b52ed3ddad248fc5bda9b4089/demo">本页英文来源及数据生成脚本</a></li><li><a target="_blank" href="https://github.com/handsome-liujunting/ESPectre_Experiment_Group1/blob/main/tools/v2_compare.py">重新生成新版留一评测</a></li><li><a target="_blank" href="https://github.com/handsome-liujunting/ESPectre_Experiment_Group1/blob/main/docs/START-V2.md">运行新版模型</a></li></ul>
+</details>
+</main></div>
+<footer><div class="tourControls"><button id="prev">上一步</button><span id="stepPosition"></span><button id="next">下一步</button></div><div class="playControls"><button id="play">播放</button><button id="reset">回到开头</button><label>速度 <select id="speed"><option value="1">1 倍</option><option value="5" selected>5 倍</option><option value="10">10 倍</option></select></label></div><div class="scrub"><label for="time">录制时间</label><input id="time" type="range" min="0" max="90" step="0.1" value="0"><output id="timeText"></output></div><p>方向键切换导览 · 空格播放／暂停 · 可拖动时间轴 · F11 全屏</p></footer>
+<div id="error" role="alert" hidden></div>
+<script src="demo-data.js"></script><script src="app.js"></script></body></html>

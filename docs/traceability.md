@@ -52,3 +52,11 @@ valid, honest status.
 2. Add the file path and, for numbers, the data hash + seed.
 3. If a requirement changed, write `changed` and link the decision-log entry.
 4. Never delete a row. Mark `dropped` and say why.
+
+## Chinese offline replay
+
+Implemented in demo-zh/index.html, demo-zh/app.js and demo-zh/style.css.
+The Chinese walkthrough is demo-zh/使用与讲解.html.
+This is an offline presentation of existing recorded predictions.
+Live capture and cross-room validation retain their existing status.
+The copy of demo-data.js matches demo/demo-data.js byte for byte.

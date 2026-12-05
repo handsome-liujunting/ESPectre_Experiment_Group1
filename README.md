@@ -1,102 +1,121 @@
-# ESPectre — Wi-Fi Presence Detection That Survives Interference
+# ESPectre
+## Wi-Fi room occupancy from CSI
 
-Project for **1105 Project-Based Course** (Tianjin University / PolyU Joint School).
-Host lab: **Huawei 2012 Wireless Lab**. Mentor: 龚政.
+Course 1105 project by **刘俊廷 and 袁培淞**, Tianjin University / PolyU Joint School.
+Host lab: Huawei 2012 Wireless Lab. Mentor: 龚政.
 
-> One room, one ESP32-C6, one laptop. Detect whether a person is in the room using
-> Wi-Fi channel state information (CSI), without changing hardware, without cameras,
-> and without being fooled by fans, curtains, pets or traffic through the wall.
+ESPectre is a single-room experimental pipeline that turns recorded Wi-Fi CSI into
+per-second **OCCUPIED**, **UNOCCUPIED**, or **UNKNOWN** decisions.
+The delivery includes recorded data, model weights, session-level evaluation and
+an offline visual replay.
 
-**Headline result — occupancy model v2.** Across six leave-one-session-out folds on the
-`dorm-v2` recordings the model produced **83 false positives out of 270 empty windows
-(30.7 %)** and **detected 174 of 270 seated windows (64.4 %)**. The same frozen model
-produced **0 occupied windows on both held-out balcony sessions**.
-[Reproduce it](docs/START-V2.md)
+## Open the demonstration
 
----
+**Windows:** download this repository as a ZIP, extract it, then double-click
+[`OPEN-DEMO.cmd`](OPEN-DEMO.cmd).
 
-## What this repo contains
+**Other systems:** open [`demo-zh/index.html`](demo-zh/index.html) in a browser.
+Keep its supporting files in the same folder.
+GitHub's file viewer shows the HTML source; run the downloaded copy to use the page.
 
-| Path | What it is |
-| --- | --- |
-| `docs/PROPOSAL-ESpectre-v1.0.md` | 1–2 page problem / evidence / solution / plan |
-| `docs/PRD-ESpectre-MVP-v1.0.md` | 3–5 page MVP spec: scope, FR-01–FR-08, acceptance criteria |
-| `docs/TechDesign-ESpectre-MVP-v1.0.md` | 2–3 page technical design: pipeline, data model, failure handling |
-| `docs/DEMO-SCRIPT.md` | The 3-minute demo, word by word, with fallbacks |
-| `docs/DATA-COLLECTION-PLAN.md` | Exact procedure for the measurement laptop |
-| `docs/START-V2.md` | **Current model**: replay, measured limits, how to retrain |
-| `docs/PILOT-20261029.md` | The 24-session October pilot, and why it is superseded |
-| `docs/ai-decision-log.md` | Decisions, alternatives, why |
-| `docs/traceability.md` | FR → module → evidence → status (honest) |
-| `tools/` | Validator, feature and model code, LOSO evaluator |
-| `AGENTS.md`, `MEMORY.md`, `REVIEW-CHECKLIST.md` | Repo rules, compact facts, pre-push checklist |
+- [Chinese replay](demo-zh/index.html)
+- [Chinese walkthrough](demo-zh/使用与讲解.html)
+- [English replay](demo/index.html)
+- [Acceptance PowerPoint](docs/presentations/ESPectre-acceptance.pptx)
+- [Delivery and presentation](delivery/README.md)
+- [Reproduce the experiment](docs/REPRODUCE.md)
 
-## Quick start
+The replay displays CSI amplitude, model scores and final states from recorded
+sessions. It supports pause/resume, time seeking, speed selection and free
+selection of captures. It runs offline.
+
+![Actual Chinese replay interface](docs/assets/demo-overview.png)
+
+## Measured v2 results
+
+| Evaluation | Measurement | Result |
+| --- | --- | ---: |
+| Six clean dorm captures, leave-one-session-out | Empty-room windows called occupied | 83 / 270 (30.7%) |
+| Same six captures | Seated windows called occupied | 174 / 270 (64.4%) |
+| Two balcony captures, frozen model | Occupied among decided windows | 0 / 162 |
+| Same two balcony captures | Decided coverage | 162 / 180 (90.0%) |
+
+Source: [reproduced per-session CSV](results/v2-loso-reproduced.csv) and
+[balcony replay 1](results/v2/CSI-v2-balcony-01.csv) /
+[replay 2](results/v2/CSI-v2-balcony-02.csv).
+
+Each clean capture is held out of its evaluation fold. The six captures also
+informed feature selection, so these are exploratory single-room results.
+UNKNOWN counts as a miss on seated windows. Empty-room false positives use
+all empty windows as their denominator.
+The balcony figures describe two recorded closed-door balcony sessions.
+Cross-room performance and live transition latency have not been measured.
+The original PRD performance targets have not been met.
+
+## Data and pipeline
+
+| Campaign | Captures | Duration per capture | Stored representation |
+| --- | ---: | --- | --- |
+| [October pilot](data/pilot-20261029/) | 24, eight per clean class | about 60 s | 64 subcarrier amplitudes after selection at approximately 10 packets/s |
+| [Dorm follow-up](data/dorm-v2/) | 8, three empty, three seated, two balcony | about 90 s | original 64-subcarrier interleaved I/Q, recorded at approximately 64 packets/s |
+
+The **v2** model uses raw I/Q and device timestamps.
+It converts I/Q to amplitudes, normalizes each packet by its amplitude-vector L2
+norm, then computes 16 features in each one-second window.
+The features are the temporal spread and mean absolute consecutive-frame change
+in eight contiguous subbands.
+A training-fold StandardScaler and binary logistic regression produce the
+occupied score. EMA smoothing and hysteresis yield the final states.
+See [the implemented model](tools/presence_v2.py) and
+[the state machine](tools/presence.py).
+
+The historical pilot used a three-class classifier collapsed into binary
+occupancy. Its results belong to that earlier experiment.
+See [the pilot archive](docs/PILOT-20261029.md) for its evaluation and holdout.
+All stored captures are short pilot recordings against the PRD's 300-second target.
+Fan, curtain, corridor and external Wi-Fi interference have no measured captures
+in this delivery. The fan condition was dropped for this campaign.
+
+## Reproduce the current results
 
 ```bash
-pip install -r requirements.txt -r requirements-train.txt
-python tools/validate_sessions.py --data data/pilot-20261029 --manifest data/pilot-20261029/manifest.csv
-python tools/loso_eval.py --data data/pilot-20261029 --output results/pilot-20261029
+python -m pip install -r requirements.txt -r requirements-train.txt
+python tools/v2_compare.py --data data/dorm-v2 --output results/v2-loso-reproduced.csv
 python tools/presence_v2.py replay --model results/v2/presence-v2.json --input data/dorm-v2/balcony-01-raw.npz
 ```
 
-## Where the numbers come from
+The comparison command prints **Match: True** when its six session rows reproduce
+83/270 empty false positives and 174/270 seated detections.
+Detailed commands, data contracts and output definitions are in
+[REPRODUCE.md](docs/REPRODUCE.md).
 
-| Experiment | Data | Idle false-positive rate | Seated recall | Quotable? |
-| --- | --- | ---: | ---: | --- |
-| v2 LOSO | 6 `dorm-v2` sessions, 90 s | 30.7 % (83/270) | 64.4 % (174/270) | **Yes — headline** |
-| v2 frozen model, balcony | 2 held-out sessions | 0 % occupied | n/a | Yes, as a null result |
-| Pilot LOSO (2026-10-29) | 18 pilot sessions, 60 s | 0.0 % | 98.3 % | **No** |
-| Pilot holdout | 4 pilot sessions | 0.0 % | 3.3 % | Only the 3.3 % |
+## Package an offline demo
 
-The pilot LOSO figure is not evidence of generalisation. All 24 pilot sessions were
-recorded in one evening in one dorm room, and every one of the 18 folds produced an
-almost identical state sequence: idle → 51 `UNOCCUPIED` + 9 `UNKNOWN`, seated and motion
-→ 59 `OCCUPIED` + 1 `UNKNOWN`, zero state flips in 60 s. The classifier was separating
-recordings, not occupancy. The single independent seated session in the pilot holdout
-scored **3.3 %**, which is the honest measure of how far that model generalised.
+```bash
+python tools/package_demo.py --output delivery-package.zip
+```
 
-## Data in hand
+This command collects both replay pages, their assets and walkthroughs, the
+Windows launcher, the delivery guide, and the presentation when present.
+It does not need a board, a model runtime, or network access.
 
-32 sessions, one ESP32-C6, channel 11, decimated to 10 packets/s:
+## Project documents
 
-| Set | Sessions | Duration | Classes |
-| --- | ---: | --- | --- |
-| `data/pilot-20261029/` | 24 | 60 s | 8 idle, 8 static, 8 motion |
-| `data/dorm-v2/` | 8 | 90 s | 3 idle, 3 static, 2 through-door (balcony) |
+| Document | Purpose |
+| --- | --- |
+| [Proposal](docs/PROPOSAL-ESpectre-v1.0.md) | Problem, user and project plan |
+| [PRD v1.1](docs/PRD-ESpectre-MVP-v1.0.md) | Requirements, priorities and measured scope |
+| [Technical design](docs/TechDesign-ESpectre-MVP-v1.0.md) | Design history and intended architecture |
+| [Requirement traceability](docs/traceability.md) | Requirement-to-code-to-evidence mapping |
+| [Decisions](docs/ai-decision-log.md) | Recorded implementation and scope decisions |
+| [Model v2 quick start](docs/START-V2.md) | Frozen model and training inputs |
+| [Original demo script](docs/DEMO-SCRIPT.md) | English presentation script |
 
-They clear the validator's 500-packet pilot floor but are `SHORT` against the 300 s
-acceptance target, so the figures above are pilot-grade with wide error bars, and
-`results/` says so on every line that quotes them.
+For the shipped v2 feature definitions and label set, follow the current code and
+the reproduction guide. Earlier design passages describe the original pipeline.
 
-## Scope
+## Third-party code
 
-Classify 1-second windows of CSI into `idle` / `static_presence` / `motion`, smooth
-them into `OCCUPIED` / `UNOCCUPIED` with a hysteresis state machine, and evaluate
-leave-one-session-out. Everything else (multi-person counting, localisation, AP
-firmware, cross-vendor support, month-long drift) is explicitly out of scope.
-
-## Interference coverage — state it, do not hide it
-
-| Condition | Sessions | Status |
-| --- | ---: | --- |
-| Through-door / through-wall (balcony, door closed) | 2 | recorded; model reports 0 occupied |
-| Fan | 0 | **dropped 2026-11-17 — no fan available in the test room** |
-| Curtain | 0 | not recorded |
-| External Wi-Fi | 0 | not recorded |
-
-The project title promises anti-interference. Three of the four conditions are still
-unmeasured, and the one that is measured produced a null result.
-
-## License / third-party code
-
-`code/train_ml_model.py` in the original experiment repo is copied from the upstream
-ESPectre project (GPL-3.0) and cannot run standalone here. It is kept for reference
-only. Our own pipeline lives in `tools/` and does not import it.
-
-## Chinese offline demonstration
-
-Open [the Chinese replay](demo-zh/index.html) or read [the Chinese walkthrough](demo-zh/使用与讲解.html).
-Download and extract the repository to run the HTML page locally.
-The Chinese page adds pause/resume, a seekable timeline, selectable playback speed, and a per-second label comparison.
-It reuses the original demo data and keeps the English demo in demo/.
+The nested historical training script originates from upstream ESPectre
+(GPL-3.0) and is kept for reference.
+The current pipeline is implemented in `tools/`.

@@ -60,3 +60,14 @@ The Chinese walkthrough is demo-zh/使用与讲解.html.
 This is an offline presentation of existing recorded predictions.
 Live capture and cross-room validation retain their existing status.
 The copy of demo-data.js matches demo/demo-data.js byte for byte.
+
+## Acceptance handoff
+
+Implemented delivery entry points are OPEN-DEMO.cmd, docs/REPRODUCE.md,
+delivery/README.md and tools/package_demo.py.
+The current presentation is docs/presentations/ESPectre-acceptance.pptx.
+README now distinguishes the historical three-class pilot from the shipped v2
+binary classifier, and the raw acquisition rate from the selected pilot rate.
+Measured results retain their published values.
+The v2 reproduction and frozen-model balcony replay were re-run during handoff.
+Offline demo packaging adds no live-sensing or cross-room acceptance claim.
